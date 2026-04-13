@@ -1,0 +1,123 @@
+---
+// SobreNosotros.astro — Alternating image/text blocks
+import TakeAwayBanner from './TakeAwayBanner.astro';
+import type { NosotrosBloque } from '@/types/menu';
+
+interface Props {
+  bloques: NosotrosBloque[];
+  whatsapp: string;
+}
+
+const { bloques, whatsapp } = Astro.props;
+---
+
+<section
+  id="nosotros"
+  class="section-anchor py-20"
+  aria-labelledby="nosotros-heading"
+>
+  <div class="max-w-5xl mx-auto px-5">
+
+    <!-- Section header -->
+    <header class="mb-16 text-center">
+      <p class="font-body text-xs tracking-[0.35em] uppercase text-mood-amber mb-3">
+        ✦ &nbsp; Quiénes somos
+      </p>
+      <h2
+        id="nosotros-heading"
+        class="font-display font-black text-mood-ivory leading-tight"
+        style="font-size: clamp(2rem, 6vw, 3.5rem);"
+      >
+        Sobre Nosotros
+      </h2>
+    </header>
+
+    <!-- Alternating blocks -->
+    <div class="flex flex-col gap-20 sm:gap-24">
+      {bloques.map((bloque, index) => {
+        const isInverted = bloque.invertir === true;
+        return (
+          <article
+            id={bloque.id}
+            class="grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-16 items-center"
+            aria-labelledby={`nosotros-${bloque.id}-heading`}
+          >
+            <!-- Image col (order changes on desktop based on invertir) -->
+            <div
+              class:list={[
+                'relative rounded-2xl overflow-hidden aspect-[4/3] group',
+                { 'sm:order-last': isInverted },
+              ]}
+            >
+              <img
+                src={bloque.imagenUrl}
+                alt={bloque.imagenAlt}
+                width="560"
+                height="420"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <!-- Frame accent -->
+              <div
+                class:list={[
+                  'absolute inset-0 rounded-2xl pointer-events-none',
+                  'ring-1 ring-inset ring-white/5',
+                ]}
+                aria-hidden="true"
+              ></div>
+              <!-- Number badge -->
+              <div
+                class="absolute bottom-4 right-4 w-10 h-10 rounded-full flex items-center justify-center
+                       font-display font-black text-sm"
+                style="background: var(--color-amber); color: var(--color-black);"
+                aria-hidden="true"
+              >
+                0{index + 1}
+              </div>
+            </div>
+
+            <!-- Text col -->
+            <div class="flex flex-col gap-5">
+              <!-- Decorative line -->
+              <div class="flex items-center gap-3" aria-hidden="true">
+                <div class="w-8 h-px bg-mood-amber opacity-60"></div>
+                <span class="font-body text-xs tracking-widest uppercase text-mood-amber opacity-80">
+                  POINT
+                </span>
+              </div>
+
+              <h3
+                id={`nosotros-${bloque.id}-heading`}
+                class="font-display font-black text-mood-ivory leading-tight"
+                style="font-size: clamp(1.5rem, 4vw, 2.2rem);"
+              >
+                {bloque.titulo}
+              </h3>
+
+              <p class="font-body text-mood-ash text-base leading-[1.85]">
+                {bloque.texto}
+              </p>
+
+              <!-- Subtle quote mark decoration -->
+              <div class="flex items-center gap-3 pt-2" aria-hidden="true">
+                <div class="h-px flex-1 bg-mood-border"></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--color-muted)" opacity="0.5">
+                  <path d="M11.3 7.3C9.5 8.9 8.4 11 8.4 13c0 .4.1.8.1 1.2.5-.2 1-.3 1.5-.3 1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4C7.8 20.7 6 19 6 16c0-3.5 1.9-6.8 5-8.7l.3 0zm7.3 0c-1.8 1.6-2.9 3.7-2.9 5.7 0 .4.1.8.1 1.2.5-.2 1-.3 1.5-.3 1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4c-2.2 0-4-1.7-4-4.7 0-3.5 1.9-6.8 5-8.7l.3 0z"/>
+                </svg>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Take Away banner at end of section -->
+    <TakeAwayBanner
+      whatsapp={whatsapp}
+      class="mt-20"
+      titulo="¿Querés probar todo esto en casa?"
+      subtitulo="Pedí por WhatsApp y retirá en local — Take Away todos los días"
+    />
+  </div>
+</section>

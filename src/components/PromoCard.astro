@@ -1,0 +1,136 @@
+---
+// PromoCard.astro — Promotional product card with before/after pricing
+import type { Producto } from '@/types/menu';
+import { formatPrecio, calcDescuento, buildWhatsAppUrl } from '@/data/menu';
+
+interface Props {
+  producto: Producto;
+  whatsapp: string;
+}
+
+const { producto, whatsapp } = Astro.props;
+const {
+  nombre,
+  descripcion,
+  precio,
+  precioAnterior,
+  imagenUrl,
+  esVegetariano,
+  esSinTacc,
+  etiquetaPromo,
+} = producto;
+
+const descuento = precioAnterior ? calcDescuento(precio, precioAnterior) : 0;
+
+const waText = `¡Hola POINT! Me gustaría realizar un pedido para Take Away de: ${nombre}`;
+const waUrl  = buildWhatsAppUrl(whatsapp, waText);
+---
+
+<article
+  class="promo-card group relative flex flex-col overflow-hidden rounded-2xl
+         bg-mood-surface border border-mood-border
+         transition-all duration-300 hover:-translate-y-1
+         hover:border-mood-amber/40 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_0_1px_rgba(212,132,26,0.15)]"
+  aria-label={`Promoción: ${nombre}`}
+>
+  <!-- ── Promo ribbon (absolute) ── -->
+  <div
+    class="absolute top-0 right-0 z-10 px-3 py-1.5 rounded-bl-xl font-display font-black text-xs tracking-wider"
+    style="background: var(--color-amber); color: var(--color-black); letter-spacing: 0.08em;"
+    aria-label={`Oferta: ${etiquetaPromo ?? descuento + '% OFF'}`}
+  >
+    {etiquetaPromo ?? `${descuento}% OFF`}
+  </div>
+
+  <!-- ── Image ── -->
+  <div class="relative aspect-[16/9] overflow-hidden bg-mood-charcoal">
+    <img
+      src={imagenUrl}
+      alt={`Foto de ${nombre}`}
+      width="480"
+      height="270"
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+    />
+    <!-- Gradient fade -->
+    <div
+      class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-mood-surface to-transparent"
+      aria-hidden="true"
+    ></div>
+  </div>
+
+  <!-- ── Body ── -->
+  <div class="flex flex-col gap-3 p-5 flex-1">
+
+    <!-- Name -->
+    <h3 class="font-display font-bold text-mood-ivory leading-tight" style="font-size: 1.05rem;">
+      {nombre}
+    </h3>
+
+    <!-- Description -->
+    <p class="font-body text-sm text-mood-ash leading-relaxed line-clamp-2 flex-1">
+      {descripcion}
+    </p>
+
+    <!-- Pricing block -->
+    <div class="flex items-end gap-3 mt-1" aria-label={`Precio: ${formatPrecio(precio)}${precioAnterior ? `, antes ${formatPrecio(precioAnterior)}` : ''}`}>
+      <!-- New price -->
+      <span
+        class="font-display font-black leading-none"
+        style="font-size: 1.6rem; color: var(--color-gold);"
+      >
+        {formatPrecio(precio)}
+      </span>
+
+      <!-- Before price (struck through) -->
+      {precioAnterior && (
+        <span
+          class="font-body text-sm line-through text-mood-muted leading-none mb-0.5"
+          aria-label={`Precio anterior: ${formatPrecio(precioAnterior)}`}
+        >
+          {formatPrecio(precioAnterior)}
+        </span>
+      )}
+
+      <!-- Discount pct badge -->
+      {descuento > 0 && (
+        <span
+          class="ml-auto inline-flex items-center px-2 py-0.5 rounded-full font-display font-bold text-xs"
+          style="background: rgba(212,132,26,0.2); color: var(--color-gold); border: 1px solid rgba(212,132,26,0.35);"
+          aria-hidden="true"
+        >
+          -{descuento}%
+        </span>
+      )}
+    </div>
+
+    <!-- Diet badges -->
+    {(esVegetariano || esSinTacc) && (
+      <div class="flex gap-1.5 flex-wrap" role="list" aria-label="Características">
+        {esVegetariano && (
+          <span class="badge badge-veg text-xs" role="listitem">🌿 Vegetariano</span>
+        )}
+        {esSinTacc && (
+          <span class="badge badge-gluten text-xs" role="listitem">✓ Sin TACC</span>
+        )}
+      </div>
+    )}
+
+    <!-- Take Away CTA -->
+    <a
+      href={waUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mt-2 flex items-center justify-center gap-2 py-2.5 rounded-xl font-body font-semibold text-sm
+             transition-all duration-200 active:scale-95 hover:brightness-110"
+      style="background: rgba(37,211,102,0.12); color: #4ade80; border: 1px solid rgba(37,211,102,0.25);"
+      aria-label={`Pedir ${nombre} por WhatsApp para Take Away`}
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Pedir por WhatsApp
+    </a>
+  </div>
+</article>

@@ -1,0 +1,138 @@
+---
+// Layout.astro — Base layout: Navbar + slot + Footer + WhatsApp FAB
+import '../styles/global.css';
+import Navbar from '@/components/Navbar.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppFloat from '@/components/WhatsAppFloat';
+import { menu } from '@/data/menu';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+}
+
+const {
+  title = 'POINT — Cocina de autor · Córdoba',
+  description = 'Menú online de POINT Restaurant. Pastas artesanales, minutas de autor y cócteles únicos en el corazón de Córdoba. Reservas y Take Away por WhatsApp.',
+  ogImage = '/og-image.jpg',
+  canonicalUrl = Astro.url.href,
+} = Astro.props;
+
+const { restaurante } = menu;
+---
+
+<!doctype html>
+<html lang="es-AR" dir="ltr" class="grain">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:title"       content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image"       content={ogImage} />
+    <meta property="og:locale"      content="es_AR" />
+    <meta property="og:site_name"   content="POINT Restaurant" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image"       content={ogImage} />
+
+    <!-- PWA / Manifest -->
+    <link rel="manifest"        href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable"           content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style"  content="black-translucent" />
+    <meta name="apple-mobile-web-app-title"             content="POINT" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+
+    <!-- Font preconnect (no render-blocking: loaded via CSS @import with display=swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Structured data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "POINT",
+        "description": "Cocina de autor en el corazón de Córdoba",
+        "url": "https://mood.restaurant",
+        "telephone": "+54 9 351 000-0000",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Av. Colón 1234",
+          "addressLocality": "Córdoba",
+          "addressCountry": "AR"
+        },
+        "openingHours": ["Tu-Su 12:00-16:00", "Tu-Su 20:00-00:00"],
+        "servesCuisine": ["Argentine", "Italian", "Contemporary"],
+        "priceRange": "$$",
+        "hasMenu": "https://mood.restaurant/#menu"
+      }
+    </script>
+
+    <!-- Service Worker registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('/sw.js')
+            .catch((err) => console.warn('SW registration failed:', err));
+        });
+      }
+    </script>
+  </head>
+
+  <body>
+    <!-- ── Sticky Navbar ── -->
+    <Navbar nombre={restaurante.nombre} />
+
+    <!-- ── Page content (sections pushed below fixed navbar via padding) ── -->
+    <div id="page-content">
+      <slot />
+    </div>
+
+    <!-- ── Footer ── -->
+    <Footer restaurante={restaurante} />
+
+    <!-- ── WhatsApp FAB (hydrated only when browser is idle) ── -->
+    <WhatsAppFloat
+      client:idle
+      whatsapp={restaurante.whatsapp}
+      mensaje="¡Hola POINT! Me gustaría realizar un pedido para Take Away..."
+    />
+
+    <!-- ── Back to top ── -->
+    <button
+      id="back-to-top"
+      class="fixed bottom-6 left-5 z-50 p-3 rounded-full shadow-xl
+             opacity-0 pointer-events-none transition-all duration-300"
+      style="background: rgba(26,26,26,0.9); color: var(--color-smoke);
+             border: 1px solid var(--color-border); backdrop-filter: blur(8px);"
+      aria-label="Volver al inicio de la página"
+      type="button"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"></path>
+      </svg>
+    </button>
+  </body>
+</html>

@@ -1,0 +1,212 @@
+---
+// ─── POINT Restaurant — One-Page Landing ──────────────────────────────────────
+// All sections rendered as pure SSG — zero server runtime.
+// JS budget: Navbar scroll-spy + SearchBar filter + WhatsApp FAB (client:idle)
+
+import Layout        from '@/layouts/Layout.astro';
+import HeroSection   from '@/components/HeroSection.astro';
+import CategoryNav   from '@/components/CategoryNav.astro';
+import ProductCard   from '@/components/ProductCard.astro';
+import SearchBar     from '@/components/SearchBar.astro';
+import PromoSection  from '@/components/PromoSection.astro';
+import SobreNosotros from '@/components/SobreNosotros.astro';
+import TakeAwayBanner from '@/components/TakeAwayBanner.astro';
+
+import { menu } from '@/data/menu';
+import type { Categoria } from '@/types/menu';
+
+const { restaurante, categorias, nosotros } = menu;
+
+const totalProductos   = categorias.reduce((a, c) => a + c.productos.length, 0);
+const availableProductos = categorias.reduce((a, c) => a + c.productos.filter((p) => p.disponible).length, 0);
+---
+
+<Layout
+  title={`POINT — Cocina de autor · Menú Online · Córdoba`}
+  description={`Menú online de POINT. ${totalProductos} platos. ${restaurante.tagline}. Take Away por WhatsApp. ${restaurante.horario}.`}
+>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       § HERO
+  ═══════════════════════════════════════════════════════════════ -->
+  <HeroSection
+    nombre={restaurante.nombre}
+    eslogan={restaurante.eslogan}
+    tagline={restaurante.tagline}
+    heroImageUrl={restaurante.heroImageUrl}
+    whatsapp={restaurante.whatsapp}
+  />
+
+  <!-- ══════════════════════════════════════════════════════════════
+       § MENÚ
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="menu" class="section-anchor">
+
+    <!-- Sticky category nav -->
+    <CategoryNav categorias={categorias} />
+
+    <main
+      id="menu-content"
+      class="max-w-3xl mx-auto px-4 sm:px-6 pb-8"
+      aria-label="Menú del restaurante"
+    >
+
+      <!-- Search + stats -->
+      <section class="py-5 space-y-4" aria-label="Buscar en el menú">
+        <SearchBar />
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-body text-mood-ash">
+          <span>
+            <strong class="text-mood-smoke font-medium">{availableProductos}</strong> disponibles
+          </span>
+          <span aria-hidden="true" class="text-mood-muted">·</span>
+          <span>
+            <strong class="text-mood-smoke font-medium">{categorias.length}</strong> categorías
+          </span>
+          <span aria-hidden="true" class="text-mood-muted">·</span>
+          <span class="flex items-center gap-1.5">
+            <span class="relative flex h-2 w-2" aria-hidden="true">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                    style="background:#4ade80;"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2" style="background:#4ade80;"></span>
+            </span>
+            Actualizado hoy
+          </span>
+        </div>
+      </section>
+
+      <!-- Category sections -->
+      {categorias.map((cat: Categoria) => {
+        const disponibles = cat.productos.filter((p) => p.disponible).length;
+        return (
+          <section
+            id={`section-${cat.id}`}
+            class="category-section section-anchor mb-12"
+            data-section-id={cat.id}
+            aria-labelledby={`heading-${cat.id}`}
+          >
+            <!-- Section header -->
+            <div class="flex items-end justify-between mb-5 pb-4 border-b border-mood-border">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl" aria-hidden="true">{cat.emoji}</span>
+                <div>
+                  <h2
+                    id={`heading-${cat.id}`}
+                    class="font-display font-bold text-mood-ivory leading-none"
+                    style="font-size:1.5rem; letter-spacing:0.02em;"
+                  >
+                    {cat.nombre}
+                  </h2>
+                  <p class="font-body text-xs text-mood-ash mt-0.5">{cat.descripcion}</p>
+                </div>
+              </div>
+              <span class="font-body text-xs text-mood-ash tabular-nums"
+                    aria-label={`${disponibles} de ${cat.productos.length} disponibles`}>
+                {disponibles}/{cat.productos.length}
+              </span>
+            </div>
+
+            <!-- Product grid -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-stagger"
+              role="list"
+              aria-label={`Platos de ${cat.nombre}`}
+            >
+              {cat.productos.map((producto) => (
+                <div role="listitem">
+                  <ProductCard
+                    producto={producto}
+                    categoriaId={cat.id}
+                    whatsapp={restaurante.whatsapp}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      <!-- Empty search state -->
+      <div
+        id="empty-state"
+        class="hidden flex-col items-center justify-center py-20 text-center"
+        aria-live="polite"
+      >
+        <span class="text-5xl mb-4" aria-hidden="true">🍽️</span>
+        <p class="font-display font-semibold text-mood-smoke text-lg">No encontramos ese plato</p>
+        <p class="font-body text-sm text-mood-ash mt-2">Probá con otra búsqueda</p>
+      </div>
+
+      <!-- Take Away banner at bottom of menu -->
+      <TakeAwayBanner whatsapp={restaurante.whatsapp} class="mt-4 mb-8" />
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       § PROMOCIONES
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="border-t border-mood-border">
+    <PromoSection whatsapp={restaurante.whatsapp} />
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       § SOBRE NOSOTROS
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="border-t border-mood-border">
+    <SobreNosotros bloques={nosotros} whatsapp={restaurante.whatsapp} />
+  </div>
+
+</Layout>
+
+<!-- ── Inline page scripts ──────────────────────────────────────────────────── -->
+<script>
+  // Back-to-top button (defined in Layout or here)
+  const backBtn = document.getElementById('back-to-top');
+  if (backBtn) {
+    window.addEventListener('scroll', () => {
+      const visible = window.scrollY > 500;
+      backBtn.style.opacity        = visible ? '1' : '0';
+      backBtn.style.pointerEvents  = visible ? 'auto' : 'none';
+    }, { passive: true });
+    backBtn.addEventListener('click', () =>
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    );
+  }
+
+  // Empty state toggle (waits for SearchBar filter to run first)
+  const searchInput = document.getElementById('menu-search') as HTMLInputElement | null;
+  const emptyState  = document.getElementById('empty-state');
+  const sections    = document.querySelectorAll<HTMLElement>('.category-section');
+
+  searchInput?.addEventListener('input', () => {
+    setTimeout(() => {
+      const allHidden = Array.from(sections).every(
+        (s) => s.getAttribute('data-hidden') === 'true'
+      );
+      const hasQuery = (searchInput.value.trim() !== '');
+      if (allHidden && hasQuery) {
+        emptyState?.classList.remove('hidden');
+        emptyState?.classList.add('flex');
+      } else {
+        emptyState?.classList.add('hidden');
+        emptyState?.classList.remove('flex');
+      }
+    }, 200);
+  });
+</script>
+
+<script>
+  // ── Nosotros fade-in on scroll ─────────────────────────────────────────────
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const nosotrosArticles = document.querySelectorAll<HTMLElement>('#nosotros article');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) {
+          (e.target as HTMLElement).classList.add('in-view');
+          io.unobserve(e.target);
+        }
+      }),
+      { threshold: 0.12 }
+    );
+    nosotrosArticles.forEach((el) => io.observe(el));
+  }
+</script>

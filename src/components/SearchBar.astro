@@ -1,0 +1,137 @@
+---
+// SearchBar.astro — Client-side search with minimal JS
+---
+
+<div class="relative" role="search" aria-label="Buscar platos en el menú">
+  <!-- Search icon -->
+  <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="text-mood-ash"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+    </svg>
+  </div>
+
+  <input
+    id="menu-search"
+    type="search"
+    placeholder="Buscar un plato..."
+    autocomplete="off"
+    autocorrect="off"
+    spellcheck="false"
+    class="search-input pl-11 pr-12"
+    aria-label="Buscar platos por nombre o ingrediente"
+    aria-controls="menu-content"
+    aria-autocomplete="list"
+  />
+
+  <!-- Clear button (hidden by default) -->
+  <button
+    id="search-clear"
+    class="absolute inset-y-0 right-4 hidden items-center text-mood-ash hover:text-mood-ivory transition-colors"
+    aria-label="Limpiar búsqueda"
+    type="button"
+  >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M18 6 6 18M6 6l12 12"></path>
+    </svg>
+  </button>
+</div>
+
+<!-- Results count (screen reader + visual) -->
+<div
+  id="search-status"
+  class="sr-only"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+></div>
+
+<script>
+  // ─── Live Search ──────────────────────────────────────────────────────────────
+
+  const input = document.getElementById('menu-search') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('search-clear') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('search-status') as HTMLDivElement | null;
+
+  if (!input) throw new Error('Search input not found');
+
+  // All product cards and category sections
+  const cards = document.querySelectorAll<HTMLElement>('[data-product-id]');
+  const sections = document.querySelectorAll<HTMLElement>('.category-section');
+
+  let debounceTimer: ReturnType<typeof setTimeout>;
+
+  function filterMenu(query: string) {
+    const q = query.toLowerCase().trim();
+    let visibleCount = 0;
+
+    if (q === '') {
+      // Reset: show everything
+      cards.forEach((card) => card.removeAttribute('data-hidden'));
+      sections.forEach((section) => section.removeAttribute('data-hidden'));
+      clearBtn?.classList.add('hidden');
+      clearBtn?.classList.remove('flex');
+      if (statusEl) statusEl.textContent = '';
+      return;
+    }
+
+    clearBtn?.classList.remove('hidden');
+    clearBtn?.classList.add('flex');
+
+    // Filter cards
+    cards.forEach((card) => {
+      const searchData = card.dataset.search ?? '';
+      const matches = searchData.includes(q);
+      card.setAttribute('data-hidden', String(!matches));
+      if (matches) visibleCount++;
+    });
+
+    // Hide sections that have no visible cards
+    sections.forEach((section) => {
+      const sectionCards = section.querySelectorAll<HTMLElement>('[data-product-id]');
+      const hasVisible = Array.from(sectionCards).some(
+        (c) => c.getAttribute('data-hidden') !== 'true'
+      );
+      section.setAttribute('data-hidden', String(!hasVisible));
+    });
+
+    // Accessibility status
+    if (statusEl) {
+      statusEl.textContent =
+        visibleCount === 0
+          ? 'No se encontraron platos para tu búsqueda.'
+          : `${visibleCount} plato${visibleCount !== 1 ? 's' : ''} encontrado${visibleCount !== 1 ? 's' : ''}.`;
+    }
+  }
+
+  // Debounced input handler
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => filterMenu(input.value), 150);
+  });
+
+  // Clear button
+  clearBtn?.addEventListener('click', () => {
+    input.value = '';
+    filterMenu('');
+    input.focus();
+  });
+
+  // ESC key clears search
+  input.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      input.value = '';
+      filterMenu('');
+    }
+  });
+</script>

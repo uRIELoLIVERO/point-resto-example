@@ -1,0 +1,139 @@
+---
+import type { Categoria } from '@/types/menu';
+
+interface Props {
+  categorias: Categoria[];
+}
+
+const { categorias } = Astro.props;
+---
+
+<!-- Sticky nav wrapper -->
+<nav
+  id="category-nav"
+  class="sticky top-0 z-50 bg-mood-black/90 backdrop-blur-md border-b border-mood-border"
+  aria-label="Navegación por categorías del menú"
+  role="navigation"
+>
+  <!-- Inner scroll container -->
+  <div
+    id="category-scroll"
+    class="flex items-center gap-2 overflow-x-auto px-4 py-3 scrollbar-none"
+    style="scrollbar-width: none; -ms-overflow-style: none;"
+    role="tablist"
+    aria-label="Categorías del menú"
+  >
+    <!-- "Todos" pill - shows all items -->
+    <button
+      class="nav-pill active"
+      data-category="all"
+      role="tab"
+      aria-selected="true"
+      aria-controls="menu-content"
+    >
+      <span aria-hidden="true">✦</span>
+      Todo
+    </button>
+
+    <!-- Category pills -->
+    {categorias.map((cat) => (
+      <button
+        class="nav-pill"
+        data-category={cat.id}
+        role="tab"
+        aria-selected="false"
+        aria-controls={`section-${cat.id}`}
+      >
+        <span aria-hidden="true">{cat.emoji}</span>
+        {cat.nombre}
+        <!-- Product count badge -->
+        <span
+          class="ml-1 text-xs opacity-50 tabular-nums"
+          aria-label={`${cat.productos.length} productos`}
+        >
+          {cat.productos.length}
+        </span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Fade edges for scroll hint -->
+  <div class="absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-mood-black/90 to-transparent pointer-events-none" aria-hidden="true"></div>
+</nav>
+
+<script>
+  // ─── Category Navigation Logic ───────────────────────────────────────────────
+  // Minimal vanilla JS: handles active pill state + smooth scroll to section
+
+  const pills = document.querySelectorAll<HTMLButtonElement>('[data-category]');
+  const sections = document.querySelectorAll<HTMLElement>('.category-section');
+
+  function setActive(categoryId: string) {
+    // Update pills
+    pills.forEach((pill) => {
+      const isActive = pill.dataset.category === categoryId;
+      pill.classList.toggle('active', isActive);
+      pill.setAttribute('aria-selected', String(isActive));
+    });
+
+    // Show/hide sections
+    sections.forEach((section) => {
+      if (categoryId === 'all') {
+        section.removeAttribute('data-hidden');
+      } else {
+        const match = section.dataset.sectionId === categoryId;
+        section.setAttribute('data-hidden', String(!match));
+      }
+    });
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const id = pill.dataset.category ?? 'all';
+      setActive(id);
+
+      // Scroll to section if not "all"
+      if (id !== 'all') {
+        const target = document.getElementById(`section-${id}`);
+        if (target) {
+          const offset = 80; // sticky nav height
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Scroll active pill into view in the nav
+      pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
+  });
+
+  // ─── Intersection Observer: update active pill on scroll ─────────────────────
+  const observerOptions: IntersectionObserverInit = {
+    root: null,
+    rootMargin: '-80px 0px -60% 0px',
+    threshold: 0,
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const sectionId = (entry.target as HTMLElement).dataset.sectionId;
+        if (sectionId) {
+          // Only update pills visually (not filter) when scrolling
+          pills.forEach((pill) => {
+            const isActive = pill.dataset.category === sectionId;
+            pill.classList.toggle('active', isActive);
+            pill.setAttribute('aria-selected', String(isActive));
+            if (isActive) {
+              pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          });
+        }
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach((section) => observer.observe(section));
+</script>

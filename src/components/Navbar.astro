@@ -1,0 +1,243 @@
+---
+// Navbar.astro — Sticky nav with scroll-spy via IntersectionObserver
+// No layout shift: position:fixed + body padding-top compensated in Layout
+
+interface Props {
+  nombre: string;
+}
+const { nombre } = Astro.props;
+
+const links = [
+  { label: 'Inicio',       href: '#home',      id: 'home' },
+  { label: 'Menú',         href: '#menu',       id: 'menu' },
+  { label: 'Promociones',  href: '#promos',     id: 'promos' },
+  { label: 'Nosotros',     href: '#nosotros',   id: 'nosotros' },
+];
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 inset-x-0 z-50 transition-all duration-300"
+  role="banner"
+>
+  <!-- Blur bar (opacity animated by JS on scroll) -->
+  <div
+    id="nav-blur"
+    class="absolute inset-0 bg-mood-black/0 backdrop-blur-none border-b border-transparent
+           transition-all duration-300 pointer-events-none"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+
+    <!-- Logo -->
+    <a
+      href="#home"
+      class="font-display font-black text-mood-ivory tracking-ultra text-2xl
+             hover:text-mood-gold transition-colors duration-200 focus-visible:outline-mood-amber"
+      style="letter-spacing: 0.2em;"
+      aria-label="POINT — volver al inicio"
+      data-scroll-to="home"
+    >
+      {nombre}
+    </a>
+
+    <!-- Desktop nav links -->
+    <nav
+      class="hidden sm:flex items-center gap-1"
+      aria-label="Navegación principal"
+      role="navigation"
+    >
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class="nav-link font-body text-sm font-medium px-4 py-2 rounded-full
+                 text-mood-ash hover:text-mood-ivory transition-colors duration-200
+                 focus-visible:outline-mood-amber"
+          data-section={link.id}
+          aria-current="false"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- CTA desktop -->
+    <a
+      href="#menu"
+      class="hidden sm:inline-flex items-center gap-2 contact-btn text-sm
+             focus-visible:outline-mood-amber"
+      style="background: rgba(212,132,26,0.15); color: #E9A83A; border: 1px solid rgba(212,132,26,0.3);"
+      data-scroll-to="menu"
+      aria-label="Ir al menú"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11l19-9-9 19-2-8-8-2z"></path>
+      </svg>
+      Ver Menú
+    </a>
+
+    <!-- Mobile hamburger button -->
+    <button
+      id="mobile-menu-btn"
+      class="sm:hidden flex flex-col justify-center items-center w-10 h-10 gap-1.5
+             rounded-lg border border-mood-border text-mood-smoke
+             hover:border-mood-amber hover:text-mood-amber transition-colors duration-200"
+      aria-label="Abrir menú de navegación"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="hamburger-bar block w-5 h-0.5 bg-current transition-all duration-200 origin-center"></span>
+      <span class="hamburger-bar block w-5 h-0.5 bg-current transition-all duration-200"></span>
+      <span class="hamburger-bar block w-5 h-0.5 bg-current transition-all duration-200 origin-center"></span>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown menu -->
+  <div
+    id="mobile-menu"
+    class="sm:hidden overflow-hidden max-h-0 transition-[max-height] duration-300 ease-in-out"
+    role="navigation"
+    aria-label="Menú móvil"
+  >
+    <div
+      class="px-5 pb-4 pt-2 flex flex-col gap-1"
+      style="background: rgba(10,10,10,0.97); border-top: 1px solid var(--color-border);"
+    >
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class="mobile-nav-link font-body text-base font-medium px-4 py-3 rounded-xl
+                 text-mood-smoke hover:text-mood-ivory hover:bg-mood-surface
+                 transition-all duration-150 focus-visible:outline-mood-amber"
+          data-section={link.id}
+          aria-current="false"
+        >
+          {link.label}
+        </a>
+      ))}
+      <!-- Mobile CTA -->
+      <a
+        href="#menu"
+        class="mt-2 flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-sm
+               transition-all duration-200 focus-visible:outline-mood-amber"
+        style="background: rgba(212,132,26,0.15); color: #E9A83A; border: 1px solid rgba(212,132,26,0.3);"
+        data-section="menu"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 11l19-9-9 19-2-8-8-2z"></path>
+        </svg>
+        Ver Menú completo
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // ─── Scroll-based background opacity ──────────────────────────────────────
+  const blurBar = document.getElementById('nav-blur');
+  const onScroll = () => {
+    const scrolled = window.scrollY > 20;
+    if (blurBar) {
+      blurBar.style.backgroundColor = scrolled ? 'rgba(10,10,10,0.88)' : 'rgba(10,10,10,0)';
+      blurBar.style.backdropFilter  = scrolled ? 'blur(16px) saturate(150%)' : 'none';
+      blurBar.style.borderColor     = scrolled ? 'rgba(42,42,42,0.6)' : 'transparent';
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll(); // run on load
+
+  // ─── Smooth scroll for all [data-scroll-to] and nav href="#..." links ─────
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const id = anchor.getAttribute('href')?.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      const OFFSET = 64; // navbar height
+      const top = target.getBoundingClientRect().top + window.scrollY - OFFSET;
+      window.scrollTo({ top, behavior: 'smooth' });
+
+      // Close mobile menu if open
+      const mobileMenu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      if (mobileMenu && btn) {
+        mobileMenu.style.maxHeight = '0';
+        btn.setAttribute('aria-expanded', 'false');
+        closeMobileMenu();
+      }
+    });
+  });
+
+  // ─── Hamburger toggle ─────────────────────────────────────────────────────
+  const btn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const bars = document.querySelectorAll<HTMLElement>('.hamburger-bar');
+
+  function openMobileMenu() {
+    if (!mobileMenu || !btn) return;
+    mobileMenu.style.maxHeight = `${mobileMenu.scrollHeight + 48}px`;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-label', 'Cerrar menú de navegación');
+    // Animate to X
+    if (bars[0]) { bars[0].style.transform = 'translateY(8px) rotate(45deg)'; }
+    if (bars[1]) { bars[1].style.opacity = '0'; }
+    if (bars[2]) { bars[2].style.transform = 'translateY(-8px) rotate(-45deg)'; }
+  }
+
+  function closeMobileMenu() {
+    if (!mobileMenu || !btn) return;
+    mobileMenu.style.maxHeight = '0';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Abrir menú de navegación');
+    if (bars[0]) { bars[0].style.transform = ''; }
+    if (bars[1]) { bars[1].style.opacity = '1'; }
+    if (bars[2]) { bars[2].style.transform = ''; }
+  }
+
+  btn?.addEventListener('click', () => {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    expanded ? closeMobileMenu() : openMobileMenu();
+  });
+
+  // ─── Scroll-spy via IntersectionObserver ─────────────────────────────────
+  const sections = ['home', 'menu', 'promos', 'nosotros'];
+  const allNavLinks = document.querySelectorAll<HTMLElement>('[data-section]');
+
+  function setActiveLink(id: string) {
+    allNavLinks.forEach((link) => {
+      const isActive = link.dataset.section === id;
+      link.setAttribute('aria-current', isActive ? 'page' : 'false');
+      // Visual styles
+      if (link.classList.contains('nav-link')) {
+        link.style.color = isActive ? 'var(--color-ivory)' : '';
+        link.style.background = isActive ? 'rgba(255,255,255,0.06)' : '';
+      }
+      if (link.classList.contains('mobile-nav-link')) {
+        link.style.color = isActive ? 'var(--color-amber)' : '';
+      }
+    });
+  }
+
+  const observerOptions: IntersectionObserverInit = {
+    root: null,
+    rootMargin: '-64px 0px -55% 0px',
+    threshold: 0,
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        setActiveLink((entry.target as HTMLElement).id);
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+</script>

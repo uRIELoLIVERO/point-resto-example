@@ -1,0 +1,76 @@
+---
+// PromoSection.astro — Renders all products with esPromo: true
+import PromoCard from './PromoCard.astro';
+import TakeAwayBanner from './TakeAwayBanner.astro';
+import { getPromos } from '@/data/menu';
+import type { Menu } from '@/types/menu';
+
+interface Props {
+  whatsapp: string;
+}
+
+const { whatsapp } = Astro.props;
+const promos = getPromos();
+---
+
+<section
+  id="promos"
+  class="section-anchor py-20"
+  aria-labelledby="promos-heading"
+>
+  <div class="max-w-5xl mx-auto px-5">
+
+    <!-- Section header -->
+    <header class="mb-10 text-center">
+      <!-- Eyebrow -->
+      <p class="font-body text-xs tracking-[0.35em] uppercase text-mood-amber mb-3">
+        ✦ &nbsp; Ofertas de temporada
+      </p>
+
+      <h2
+        id="promos-heading"
+        class="font-display font-black text-mood-ivory leading-tight"
+        style="font-size: clamp(2rem, 6vw, 3.5rem);"
+      >
+        Promociones
+      </h2>
+
+      <p class="font-body text-mood-ash text-base mt-3 max-w-sm mx-auto leading-relaxed">
+        Platos seleccionados con precio especial. Disponibles hasta agotar stock.
+      </p>
+
+      <!-- Decorative divider -->
+      <div class="flex items-center justify-center gap-4 mt-6" aria-hidden="true">
+        <div class="h-px flex-1 max-w-16 bg-gradient-to-r from-transparent to-mood-border"></div>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="var(--color-amber)" class="opacity-60">
+          <path d="M6 0l1.5 4H12L8.5 6.5l1.5 4L6 8.5 2 10.5l1.5-4L0 4h4.5L6 0z"/>
+        </svg>
+        <div class="h-px flex-1 max-w-16 bg-gradient-to-l from-transparent to-mood-border"></div>
+      </div>
+    </header>
+
+    <!-- Promo grid -->
+    {promos.length > 0 ? (
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-stagger"
+        role="list"
+        aria-label={`${promos.length} promociones disponibles`}
+      >
+        {promos.map((producto) => (
+          <div role="listitem">
+            <PromoCard producto={producto} whatsapp={whatsapp} />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16 text-mood-ash font-body" role="status">
+        <span class="text-4xl block mb-3" aria-hidden="true">🍽️</span>
+        <p>No hay promociones activas por el momento.</p>
+        <p class="text-sm mt-1 text-mood-muted">Volvé a consultar pronto.</p>
+      </div>
+    )}
+
+    <!-- Section-level Take Away banner -->
+    <TakeAwayBanner whatsapp={whatsapp} class="mt-12" />
+  </div>
+</section>
