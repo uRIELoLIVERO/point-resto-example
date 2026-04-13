@@ -15,7 +15,7 @@ export const menu: Menu = {
     direccion: "Av. Colón 1234, Córdoba, Argentina",
     coordenadas: { lat: -31.4201, lng: -64.1888 },
     horario: "Mar–Dom 12:00–16:00 / 20:00–00:00",
-    heroImageUrl: "../../public/images/hero.jpg",
+    heroImageUrl: "../../images/hero.jpg",
   },
 
   // ─── Nosotros s
@@ -25,7 +25,7 @@ export const menu: Menu = {
       titulo: "Nació de una obsesión",
       texto:
         "POINT empezó en 2019 como un pequeño pop-up de verano. Lo que comenzó como una excusa para cocinar entre amigos se convirtió en un espacio donde el ingrediente local y la técnica de autor se encuentran cada noche. Hoy somos el resultado de mucho fracaso, algo de suerte y muchas horas frente al fuego.",
-      imagenUrl: "../../public/images/historia.jpg",
+      imagenUrl: "../../images/historia.jpg",
       imagenAlt: "Cocina de POINT con el chef trabajando",
       invertir: false,
     },
@@ -34,7 +34,7 @@ export const menu: Menu = {
       titulo: "Producto, técnica y honestidad",
       texto:
         "Trabajamos con productores de la región que comparten nuestra filosofía: sin intermediarios, sin mentiras en el plato. La carta cambia con la estación y lo que el mercado ofrece. Si algo no está en su mejor momento, no entra a la cocina. Así de simple.",
-      imagenUrl: "../../public/images/filosofia.jpg",
+      imagenUrl: "../../images/filosofia.jpg",
       imagenAlt: "Ingredientes frescos y de temporada sobre mesada de madera",
       invertir: true,
     },
@@ -43,7 +43,7 @@ export const menu: Menu = {
       titulo: "El lugar importa",
       texto:
         "Diseñamos cada detalle del espacio para que se sienta como una extensión de la cocina: materiales crudos, luz cálida y una sonoridad que no compite con la conversación. Queremos que llegues como cliente y te vayas como alguien que estuvo en casa.",
-      imagenUrl: "../../public/images/ambiente.jpg",
+      imagenUrl: "../../images/ambiente.jpg",
       imagenAlt: "Salón de POINT con iluminación cálida y mesas de madera",
       invertir: false,
     },
@@ -63,7 +63,7 @@ export const menu: Menu = {
           descripcion:
             "Pan de masa madre tostado, tomate cherry confitado, albahaca fresca, aceite de oliva virgen y flor de sal.",
           precio: 2800,
-          imagenUrl: "../../public/images/bruschetta-tomate.jpg",
+          imagenUrl: "../../images/bruschetta-tomate.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: false,
@@ -78,7 +78,7 @@ export const menu: Menu = {
           descripcion:
             "Selección de embutidos locales, queso curado, dulce de membrillo y tostadas crocantes.",
           precio: 5200,
-          imagenUrl: "../../public/images/tabla-fiambres.jpg",
+          imagenUrl: "../../images/tabla-fiambres.jpg",
           disponible: true,
           esVegetariano: false,
           esSinTacc: true,
@@ -89,7 +89,7 @@ export const menu: Menu = {
           descripcion:
             "Hummus casero de remolacha asada con crudités de temporada y crocantes de garbanzo.",
           precio: 3100,
-          imagenUrl: "../../public/images/hummus-remolacha.jpg",
+          imagenUrl: "../../images/hummus-remolacha.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -100,7 +100,7 @@ export const menu: Menu = {
           descripcion:
             "Atún fresco marinado con sésamo, jengibre y palta, servido con crackers de arroz.",
           precio: 5800,
-          imagenUrl: "../../public/images/tartar-atun.jpg",
+          imagenUrl: "../../images/tartar-atun.jpg",
           disponible: false,
           esVegetariano: false,
           esSinTacc: true,
@@ -120,7 +120,7 @@ export const menu: Menu = {
           descripcion:
             "Tagliatelle frescos, ragú de cordero patagónico, reducción de vino tinto y parmesano reggiano.",
           precio: 6400,
-          imagenUrl: "../../public/images/tagliatelle-ragu.jpg",
+          imagenUrl: "../../images/tagliatelle-ragu.jpg",
           disponible: true,
           esVegetariano: false,
           esSinTacc: false,
@@ -135,7 +135,7 @@ export const menu: Menu = {
           descripcion:
             "Ñoquis artesanales de papa, manteca de trufa negra, hongos salteados y ciboulette.",
           precio: 5900,
-          imagenUrl: "../../public/images/noquis-papa.jpg",
+          imagenUrl: "../../images/noquis-papa.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: false,
@@ -146,7 +146,7 @@ export const menu: Menu = {
           descripcion:
             "Ravioles rellenos de ricotta fresca y espinaca salteada, salsa pomodoro o manteca y salvia.",
           precio: 5500,
-          imagenUrl: "../../public/images/ravioles-ricotta.jpg",
+          imagenUrl: "../../images/ravioles-ricotta.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: false,
@@ -157,7 +157,7 @@ export const menu: Menu = {
           descripcion:
             "Linguine con almejas de la Patagonia, aceite de oliva, ajo, vino blanco y perejil fresco.",
           precio: 7200,
-          imagenUrl: "../../public/images/linguine-vongole.jpg",
+          imagenUrl: "../../images/linguine-vongole.jpg",
           disponible: false,
           esVegetariano: false,
           esSinTacc: false,
@@ -177,7 +177,7 @@ export const menu: Menu = {
           descripcion:
             "Entraña de novillo con chimichurri verde, papas rústicas al romero y ensalada del mercado.",
           precio: 8900,
-          imagenUrl: "../../public/images/entrana-parrilla.jpg",
+          imagenUrl: "../../images/entrana-parrilla.jpg",
           disponible: true,
           esVegetariano: false,
           esSinTacc: true,
@@ -189,7 +189,7 @@ export const menu: Menu = {
           descripcion:
             "Salmón del Atlántico con costra de hierbas, puré de coliflor, alcaparras y manteca de limón.",
           precio: 9200,
-          imagenUrl: "../../public/images/salmon-plancha.jpg",
+          imagenUrl: "../../images/salmon-plancha.jpg",
           disponible: true,
           esVegetariano: false,
           esSinTacc: true,
@@ -200,7 +200,7 @@ export const menu: Menu = {
           descripcion:
             "Quinoa, legumbres del día, verduras asadas, salsa tahini y semillas tostadas. 100% vegano.",
           precio: 5800,
-          imagenUrl: "../../public/images/bowl-vegano.jpg",
+          imagenUrl: "../../images/bowl-vegano.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -214,7 +214,7 @@ export const menu: Menu = {
           descripcion:
             "Suprema de pollo rellena de queso brie, salsa de mostaza en grano con crema y papas noisette.",
           precio: 7400,
-          imagenUrl: "../../public/images/pollo-mostaza.jpg",
+          imagenUrl: "../../images/pollo-mostaza.jpg",
           disponible: true,
           esVegetariano: false,
           esSinTacc: false,
@@ -234,7 +234,7 @@ export const menu: Menu = {
           descripcion:
             "Crema catalana clásica con vaina de vainilla de Madagascar y caramelo crocante a la llama.",
           precio: 3200,
-          imagenUrl: "../../public/images/creme-brulee.jpg",
+          imagenUrl: "../../images/creme-brulee.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -246,7 +246,7 @@ export const menu: Menu = {
           descripcion:
             "Versión de temporada con café de especialidad de Córdoba, mascarpone artesanal y cacao peruano.",
           precio: 3600,
-          imagenUrl: "../../public/images/tiramisu.jpg",
+          imagenUrl: "../../images/tiramisu.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: false,
@@ -260,7 +260,7 @@ export const menu: Menu = {
           descripcion:
             "Bizcocho de chocolate 70% con corazón fundido, helado de vainilla y coulis de frambuesa.",
           precio: 4100,
-          imagenUrl: "../../public/images/coulant-chocolate.jpg",
+          imagenUrl: "../../images/coulant-chocolate.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: false,
@@ -280,7 +280,7 @@ export const menu: Menu = {
           descripcion:
             "Copa de Malbec Reserva de Luján de Cuyo. Notas a frutos rojos, violetas y especias dulces.",
           precio: 3800,
-          imagenUrl: "../../public/images/malbec-reserva.jpg",
+          imagenUrl: "../../images/malbec-reserva.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -291,7 +291,7 @@ export const menu: Menu = {
           descripcion:
             "Versión propia con Aperol, prosecco extra dry, rodaja de naranja y un toque de albahaca.",
           precio: 4500,
-          imagenUrl: "../../public/images/aperol-spritz.jpg",
+          imagenUrl: "../../images/aperol-spritz.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -303,7 +303,7 @@ export const menu: Menu = {
           descripcion:
             "Agua infusionada con pepino fresco, menta y jugo de lima. Refrescante y sin azúcar añadida.",
           precio: 1800,
-          imagenUrl: "../../public/images/agua-pepino-menta.jpg",
+          imagenUrl: "../../images/agua-pepino-menta.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
@@ -314,7 +314,7 @@ export const menu: Menu = {
           descripcion:
             "Single origin de la región NOA, preparado en V60 o espresso. Granos tostados semanalmente.",
           precio: 2200,
-          imagenUrl: "../../public/images/cafe-especialidad.jpg",
+          imagenUrl: "../../images/cafe-especialidad.jpg",
           disponible: true,
           esVegetariano: true,
           esSinTacc: true,
